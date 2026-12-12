@@ -35,6 +35,7 @@ export function describeSlopStateBackend(
     return { kind: "cloudflare", ...(accountId ? { accountId } : {}) };
   }
   const bucket = env.R2_STATE_BUCKET?.trim();
+  const explicitPrefix = env.R2_STATE_PREFIX?.trim();
   const prefix = resolveSlopStatePrefix(stageTarget, env);
   const accessKeyId = env.R2_STATE_ACCESS_KEY_ID?.trim();
   const secretAccessKey = env.R2_STATE_SECRET_ACCESS_KEY?.trim();
@@ -53,7 +54,7 @@ export function describeSlopStateBackend(
       prefix,
     };
   }
-  if (bucket || accessKeyId || secretAccessKey) {
+  if (bucket || accessKeyId || secretAccessKey || explicitPrefix) {
     const missing = [
       ...(bucket ? [] : ["R2_STATE_BUCKET"]),
       ...(accountId ? [] : ["CLOUDFLARE_ACCOUNT_ID"]),
