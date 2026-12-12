@@ -230,7 +230,9 @@ export function treasuryReport(input: { readonly registry: Registry; readonly mo
     const last = pages.at(-1);
     if (last === undefined || nextBefore(read.projectId, last, from) !== undefined) throw new RangeError(`the deposits of ${read.projectId} were cut short`);
     if (pages.some((page) => page.total !== last.total)) throw new RangeError(`the deposits of ${read.projectId} changed while they were being read`);
-    const listed = new Map(pages.flatMap((page) => page.deposits).map((deposit) => [deposit.id, deposit]));
+    const walked = pages.flatMap((page) => page.deposits);
+    const listed = new Map(walked.map((deposit) => [deposit.id, deposit]));
+    if (listed.size !== walked.length) throw new RangeError(`the deposits of ${read.projectId} were repeated while they were being read`);
     if (last.deposits.length < fundersPage && listed.size !== last.total) throw new RangeError(`the deposits of ${read.projectId} were cut short`);
     for (const deposit of listed.values()) {
       const amount = pricedMicro(deposit);
