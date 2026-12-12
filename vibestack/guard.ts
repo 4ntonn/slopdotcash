@@ -252,7 +252,7 @@ export function segments(command: string, cwd: string): Segment[] {
 }
 
 /** A package runner's options that take the next word as their value. */
-const RUNNER_VALUES = new Set(["--filter", "-F", "--filter-prod", "-C", "--dir", "--prefix", "--workspace", "--cwd"]);
+const RUNNER_VALUES = new Set(["--filter", "-F", "--filter-prod", "-C", "--dir", "--prefix", "--workspace", "--cwd", "--package", "-p"]);
 
 /**
  * A segment's command with a package runner taken off its front: `pnpm exec vibestack accept` and
@@ -263,6 +263,7 @@ const command = (words: string[]) => {
   if (/^(?:pnpm|npx|pnpx|npm|yarn|bun|bunx)$/.test(words[at] ?? "")) {
     for (at++; words[at]?.startsWith("-"); at++) if (RUNNER_VALUES.has(words[at]!)) at++;
     if (/^(?:exec|dlx|run|run-script|x)$/.test(words[at] ?? "")) at++;
+    for (; words[at]?.startsWith("-") && words[at] !== "--"; at++) if (RUNNER_VALUES.has(words[at]!)) at++;
     if (words[at] === "--") at++;
     if (words[at] === "accept") return ["spec", ...words.slice(at)];
   }

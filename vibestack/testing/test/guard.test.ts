@@ -47,6 +47,9 @@ describe("decide remote commands", () => {
     expect(kind("pnpm exec -- vibestack remote destroy")).toBe("ask");
     expect(kind("npm exec -- vibestack remote destroy")).toBe("ask");
     expect(kind("pnpm exec -- spec accept --unproved")).toBe("ask");
+    expect(kind("npm exec -y -- vibestack remote destroy")).toBe("ask");
+    expect(kind("pnpm dlx --package vibestack vibestack remote destroy")).toBe("ask");
+    expect(kind("pnpm exec --recursive vibestack remote destroy")).toBe("ask");
     expect(kind("pnpm exec -- vibestack remote status")).toBe("allow");
   });
 });
