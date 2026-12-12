@@ -129,6 +129,30 @@ describe("slopdotcash Alchemy catalog and stage invariants", () => {
       expect(findConfigIsolationIssue(sharingRoute)).toContain(`share route:${productionRoute}`);
     }
 
+    const productionDatabaseId = reviewed
+      .filter((entry) => entry.environment === "Production" && !entry.template)
+      .flatMap((entry) => entry.file.d1_databases ?? [])
+      .map((db) => db.database_id)
+      .find((id) => /^[0-9a-f-]+$/u.test(id) && id !== id.toUpperCase());
+    expect(productionDatabaseId).toBeDefined();
+    const sharingDatabase = reviewed.map((entry) =>
+      entry.environment === "Staging" && !entry.template && entry.file.d1_databases !== undefined
+        ? {
+            ...entry,
+            file: {
+              ...entry.file,
+              d1_databases: entry.file.d1_databases.map((db) => ({
+                ...db,
+                database_id: productionDatabaseId!.toUpperCase(),
+              })),
+            },
+          }
+        : entry,
+    );
+    expect(findConfigIsolationIssue(sharingDatabase)).toContain(
+      `share d1:${productionDatabaseId}`,
+    );
+
     expect(() =>
       assertSlopStageIsolation(stagingTarget, reviewed, {
         resourceIds: { WORKER: "slop-slopbot" },
