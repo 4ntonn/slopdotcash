@@ -323,7 +323,7 @@ function routeKey(pattern: string): string {
 function resourceKeys(file: ReviewedWorkerFile): readonly string[] {
   return [
     `worker:${file.name}`,
-    ...(file.d1_databases ?? []).flatMap((db) => [`d1:${db.database_id}`, `d1:${db.database_name}`]),
+    ...(file.d1_databases ?? []).flatMap((db) => [`d1:${db.database_id.toLowerCase()}`, `d1:${db.database_name}`]),
     ...(file.r2_buckets ?? []).map((bucket) => `r2:${bucket.bucket_name}`),
     ...(file.queues?.producers ?? []).map((producer) => `queue:${producer.queue}`),
     ...(file.queues?.consumers ?? []).flatMap((consumer) => [
@@ -391,7 +391,7 @@ export function findConfigIsolationIssue(reviewed: readonly ReviewedConfig[]): s
   for (const environment of ["Production", "Staging"] as const) {
     const inEnv = deployable.filter((entry) => entry.environment === environment);
     const dbIds = new Set(
-      inEnv.flatMap((entry) => (entry.file.d1_databases ?? []).map((db) => db.database_id)),
+      inEnv.flatMap((entry) => (entry.file.d1_databases ?? []).map((db) => db.database_id.toLowerCase())),
     );
     if (dbIds.size > 1) return `${environment} configs bind more than one D1 database`;
 
