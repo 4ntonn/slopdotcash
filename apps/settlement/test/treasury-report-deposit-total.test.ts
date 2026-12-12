@@ -57,6 +57,14 @@ describe("treasuryReport deposit page totals", () => {
     assert.throws(() => report([first, second]), /the deposits of alpha changed while they were being read/);
   });
 
+  it(`refuses a full final page that repeats deposits an earlier page already listed (${citation})`, () => {
+    const first = fullPage("2027-01-20T12:00:00.000Z", 100);
+    const repeated = first.deposits.map((each, at) => at === 49 ? { ...each, depositedAt: "2026-09-01T12:00:00.000Z" } : each);
+    assert.throws(() => report([first, page(repeated, 100)]), /the deposits of alpha were repeated while they were being read/);
+    const honest = report([first, fullPage("2026-12-20T12:00:00.000Z", 100, "2026-09-01T12:00:00.000Z")]);
+    assert.strictEqual(honest.month, "2027-02");
+  });
+
   it(`reports an honest short page and an honest walk that stops at the covered window (${citation})`, () => {
     const short = report([page([deposit("2027-01-20T12:00:00.000Z")], 1)]);
     assert.strictEqual(short.pools[0]?.outsideMicro, 1_000_000);
