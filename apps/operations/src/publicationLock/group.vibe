@@ -14,7 +14,8 @@ export function lockGroup(environment: Environment) {
 
 function unquoted(value: string) {
   const trimmed = value.trim()
-  return /^(['"]).*\1$/u.test(trimmed) ? trimmed.slice(1, -1) : trimmed
+  const quoted = /^(['"])(.*?)\1(?:\s+#.*)?$/u.exec(trimmed)
+  return quoted ? quoted[2] : trimmed.replace(/\s+#.*$/u, "")
 }
 
 function field(lines: ReadonlyArray<string>, name: string) {
@@ -30,8 +31,10 @@ export function declaredGroup(workflow: string, job: string): DeclaredGroup | un
   const after = lines.slice(start + 1)
   const end = after.findIndex((line) => /^ {0,2}\S/u.test(line))
   const body = end < 0 ? after : after.slice(0, end)
-  const opened = body.indexOf("    concurrency:")
+  const opened = body.findIndex((line) => line.startsWith("    concurrency:"))
   if (opened < 0) return undefined
+  const inline = (body[opened] ?? "").slice("    concurrency:".length).trim()
+  if (inline !== "") return { group: unquoted(inline), cancelInProgress: "false" }
   const rest = body.slice(opened + 1)
   const closed = rest.findIndex((line) => !line.startsWith("      ") && line.trim() !== "")
   const block = closed < 0 ? rest : rest.slice(0, closed)
